@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: baatein
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: API_PROVIDER
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: ABLITERATED_API_KEY
+        sync: false
+      - key: ABLITERATED_API_URL
+        value: https://api.abliteration.ai/v1
+      - key: DEFAULT_MODEL
+        value: abliterated-model-large-flash

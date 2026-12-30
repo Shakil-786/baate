@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>बातें</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Yatra+One&display=swap" rel="stylesheet">
+<script>try{var t=JSON.parse(localStorage.getItem("theme"))||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{
+  --bg:#E9EFEB; --panel:#F6F8F6; --ink:#1E2B2F; --muted:#5E6F72; --line:#CBD6D2;
+  --teal:#2C5F63; --teal-ink:#FFFFFF; --them:#FFFFFF; --gold:#E3A13A; --err:#A4372B;
+  --side:300px;
+  --field:#FFFFFF; --hover:#E7EEEA; --active:#DCE8E3; --teal-hover:#244E52; --brand:#2C5F63;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#12181A; --panel:#1A2326; --ink:#E4ECEA; --muted:#8FA3A5; --line:#2B393C;
+  --teal:#2F7A80; --teal-hover:#3A8A91; --them:#222E31; --field:#202B2E;
+  --hover:#233033; --active:#2A3B3F; --brand:#7CC3C8; --err:#F08A7A;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Hind",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.app{display:grid;grid-template-columns:var(--side) 1fr;height:100%}
+
+/* sidebar */
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{padding:20px 20px 12px;font-family:"Yatra One","Hind",serif;font-size:30px;letter-spacing:.5px;color:var(--brand)}
+.chars{flex:1;overflow-y:auto;padding:4px 10px}
+.char{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px;cursor:pointer}
+.char:hover{background:var(--hover)}
+.char.active{background:var(--active)}
+.avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:600;font-size:18px}
+.char:nth-child(even) .avatar{background:var(--gold);color:#3A2A08}
+.char b{display:block;font-weight:600}
+.char small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.tools{padding:12px 14px 16px;border-top:1px solid var(--line);display:grid;gap:10px}
+.tools label{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.tools select,.tools input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.btn{border:1px solid var(--line);background:var(--field);border-radius:8px;padding:8px 12px;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+.btn.primary:hover{background:var(--teal-hover)}
+
+/* chat */
+.main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{margin:0;font-size:18px;font-weight:600}
+.top p{margin:0;color:var(--muted);font-size:13px}
+.top .grow{flex:1;min-width:0}
+.menu{display:none}
+.feed{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex}
+.row.me{justify-content:flex-end}
+.bubble{max-width:min(620px,82%);padding:9px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me .bubble{background:var(--teal);color:var(--teal-ink);border-bottom-right-radius:4px}
+.them .bubble{background:var(--them);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bubble em{opacity:.85}
+.bubble.err{border-color:var(--err);color:var(--err)}
+.bubble.img{padding:4px;max-width:min(400px,90%);background:var(--panel)}
+.bubble.img img{width:100%;border-radius:12px;display:block}
+.empty{margin:auto;max-width:360px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.dots span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.composer{display:flex;gap:10px;align-items:flex-end;padding:12px 20px 16px;background:var(--panel);border-top:1px solid var(--line)}
+.composer textarea{flex:1;resize:none;max-height:140px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+.composer .btn{height:42px;padding:0 18px}
+.composer #genImage{padding:0 14px;font-size:20px}
+
+/* dialog */
+dialog{color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(460px,92vw);background:var(--panel)}
+dialog::backdrop{background:rgba(30,43,47,.45)}
+dialog h2{margin:0 0 12px;font-size:18px}
+dialog form{display:grid;gap:10px}
+dialog label{font-size:13px;color:var(--muted);display:grid;gap:4px}
+dialog input,dialog textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);transform:translateX(-100%);transition:transform .2s;z-index:5;box-shadow:2px 0 16px rgba(0,0,0,.25)}
+  .side.open{transform:none}
+  .menu{display:inline-block}
+}
+@media (prefers-reduced-motion:reduce){.side{transition:none}.dots span{animation:none;opacity:.6}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">बातें</div>
+    <div class="chars" id="chars"></div>
+    <div class="tools">
+      <a href="/story.html" class="btn" id="storyLink" style="text-align:center;text-decoration:none">📖 Story Mode</a>
+      <button class="btn" id="theme">Dark theme</button>
+      <button class="btn" id="addChar">Add character</button>
+      <label>Your name
+        <input id="userName" placeholder="Optional" autocomplete="off">
+      </label>
+      <label>Model
+        <select id="model"></select>
+      </label>
+      <button class="btn" id="reloadModels">Reload models</button>
+    </div>
+  </aside>
+
+  <section class="main">
+    <header class="top">
+      <button class="btn menu" id="menu" aria-label="Characters">Menu</button>
+      <div class="grow"><h1 id="cName"></h1><p id="cTag"></p></div>
+      <button class="btn" id="regen">Regenerate</button>
+      <button class="btn" id="clear">Clear chat</button>
+    </header>
+    <div class="feed" id="feed" aria-live="polite"></div>
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Kuch likho…"></textarea>
+      <button class="btn" id="genImage" title="Generate Image">🖼️</button>
+      <button class="btn primary" id="send">Send</button>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <h2>New character</h2>
+  <form method="dialog" id="charForm">
+    <label>Name <input name="name" required></label>
+    <label>Short tagline <input name="tagline"></label>
+    <label>Personality <textarea name="persona" rows="3"></textarea></label>
+    <label>Backstory (how you know each other, their life) <textarea name="backstory" rows="4"></textarea></label>
+    <label>Speaking style <textarea name="style" rows="2" placeholder="e.g. casual Hinglish, short texts, teasing"></textarea></label>
+    <label>Current situation (where/when are they right now?) <textarea name="scenario" rows="2"></textarea></label>
+    <label>Opening message (they text first) <textarea name="first_message" rows="2"></textarea></label>
+    <label>Example texts (2-3 lines of how they text, in Hinglish) <textarea name="examples" rows="3" placeholder="Arre yaar, tu kahan gayab tha?"></textarea></label>
+    <div class="actions">
+      <button class="btn" type="button" id="cancelChar">Cancel</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)) }
+};
+
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  $("theme").textContent = t === "dark" ? "Light theme" : "Dark theme";
+}
+applyTheme(document.documentElement.dataset.theme || "light");
+$("theme").onclick = () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  store.set("theme", t); applyTheme(t);
+};
+
+let characters = [];
+let activeId = store.get("active", null);
+let chats = store.get("chats", {});
+let memory = store.get("memory", {});   // { charId: { text, upto } } story notes for older messages
+let busy = false, abortCtl = null;
+const SUMMARIZE_AFTER = 30, KEEP_RECENT = 14;
+
+const clean = t => t.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
+const active = () => characters.find(c => c.id === activeId);
+
+function seed(c){
+  if (c && !(chats[c.id] || []).length && c.first_message){
+    chats[c.id] = [{role: "assistant", content: c.first_message}];
+    store.set("chats", chats);
+  }
+}
+
+async function init(){
+  let base = [];
+  try { base = await (await fetch("/api/characters")).json(); } catch {}
+  characters = [...base, ...store.get("custom", [])];
+  
+  // Check if coming from Story Mode
+  const chatContext = store.get("chatContext", null);
+  if (chatContext) {
+    // Add the story character if not already exists
+    const storyChar = chatContext.character;
+    if (!characters.find(c => c.id === storyChar.id)) {
+      characters.push(storyChar);
+      const custom = store.get("custom", []);
+      custom.push(storyChar);
+      store.set("custom", custom);
+    }
+    
+    // Load the conversation
+    chats[storyChar.id] = chatContext.messages || [];
+    if (chatContext.summary) {
+      memory[storyChar.id] = chatContext.summary;
+    }
+    store.set("chats", chats);
+    store.set("memory", memory);
+    
+    // Set as active character
+    activeId = storyChar.id;
+    store.set("active", storyChar.id);
+    
+    // Clear the context so it doesn't reload on refresh
+    store.set("chatContext", null);
+  }
+  
+  if (!active()) activeId = characters[0]?.id;
+  seed(active());
+  $("userName").value = store.get("userName", "");
+  renderChars(); renderChat(); loadModels();
+}
+
+function renderChars(){
+  $("chars").innerHTML = "";
+  characters.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "char" + (c.id === activeId ? " active" : "");
+    b.innerHTML = '<span class="avatar"></span><span><b></b><small></small></span>';
+    b.querySelector(".avatar").textContent = c.name[0].toUpperCase();
+    b.querySelector("b").textContent = c.name;
+    b.querySelector("small").textContent = c.tagline || "";
+    b.onclick = () => { activeId = c.id; store.set("active", c.id); seed(c); renderChars(); renderChat(); $("side").classList.remove("open"); };
+    $("chars").appendChild(b);
+  });
+}
+
+async function loadModels(){
+  const sel = $("model");
+  sel.innerHTML = "<option>Loading…</option>";
+  try {
+    const r = await fetch("/api/models");
+    if (!r.ok) throw new Error((await r.json()).detail);
+    const list = await r.json();
+    sel.innerHTML = "";
+    list.forEach(m => { const o = document.createElement("option"); o.value = m.id; o.textContent = m.name; sel.appendChild(o); });
+    const saved = store.get("model", "huihui_ai/qwen3-abliterated:4b");
+    if (list.some(m => m.id === saved)) sel.value = saved; else sel.value = list[0]?.id;
+    store.set("model", sel.value);
+  } catch (e) {
+    sel.innerHTML = "<option value=''>Could not load models</option>";
+  }
+}
+$("model").onchange = e => store.set("model", e.target.value);
+$("reloadModels").onclick = loadModels;
+$("userName").oninput = e => store.set("userName", e.target.value);
+const modelId = () => $("model").value;
+
+// show *actions* in italics without using innerHTML
+function fill(b, text){
+  b.textContent = "";
+  text.split(/(\*[^*\n]+\*)/g).forEach(p => {
+    if (/^\*[^*\n]+\*$/.test(p)){
+      const e = document.createElement("em"); e.textContent = p.slice(1, -1); b.appendChild(e);
+    } else if (p) b.appendChild(document.createTextNode(p));
+  });
+}
+
+function bubble(role, text, err){
+  const row = document.createElement("div");
+  row.className = "row " + (role === "user" ? "me" : "them");
+  const b = document.createElement("div");
+  b.className = "bubble" + (err ? " err" : "");
+  if (text) fill(b, text);
+  row.appendChild(b);
+  $("feed").appendChild(row);
+  return b;
+}
+function scroll(){ $("feed").scrollTop = $("feed").scrollHeight; }
+
+function renderChat(){
+  const c = active(); if (!c) return;
+  $("cName").textContent = c.name; $("cTag").textContent = c.tagline || "";
+  $("feed").innerHTML = "";
+  const msgs = chats[c.id] || [];
+  if (!msgs.length){
+    $("feed").innerHTML = '<div class="empty"><b></b><span>Pehla message tum bhejo.</span></div>';
+    $("feed").querySelector("b").textContent = c.name + " se baat shuru karo";
+  }
+  msgs.forEach(m => bubble(m.role, m.role === "assistant" ? clean(m.content) : m.content));
+  scroll();
+}
+
+async function maybeSummarize(c){
+  const msgs = chats[c.id] || [];
+  const m = memory[c.id] || {text: "", upto: 0};
+  if (msgs.length - m.upto <= SUMMARIZE_AFTER) return;
+  const cut = msgs.length - KEEP_RECENT;
+  try {
+    const r = await fetch("/api/summarize", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({model: modelId(), fallback: true, character: c, previous: m.text, messages: msgs.slice(m.upto, cut)})
+    });
+    if (!r.ok) return;
+    memory[c.id] = {text: (await r.json()).summary, upto: cut};
+    store.set("memory", memory);
+  } catch {}
+}
+
+async function reply(){
+  const c = active(); const msgs = chats[c.id];
+  busy = true; $("send").textContent = "Stop";
+  const b = bubble("assistant", ""); b.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>'; scroll();
+  abortCtl = new AbortController();
+  const mem = memory[c.id] || {text: "", upto: 0};
+  let acc = "";
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST", headers: {"Content-Type": "application/json"}, signal: abortCtl.signal,
+      body: JSON.stringify({ model: modelId(), fallback: true, character: c, messages: msgs.slice(mem.upto), summary: mem.text, user_name: $("userName").value.trim() })
+    });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "Request failed (" + r.status + ")");
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    while (true){
+      const {done, value} = await reader.read(); if (done) break;
+      acc += dec.decode(value, {stream: true});
+      const t = clean(acc); if (t) fill(b, t); scroll();
+    }
+    if (!clean(acc)) throw new Error("Model returned an empty reply. Try Regenerate or pick another model.");
+    msgs.push({role: "assistant", content: acc});
+  } catch (e){
+    if (e.name === "AbortError"){
+      if (clean(acc)) msgs.push({role: "assistant", content: acc}); else b.parentElement.remove();
+    } else {
+      b.classList.add("err"); b.textContent = e.message;
+      if (clean(acc)) msgs.push({role: "assistant", content: acc});
+    }
+  }
+  store.set("chats", chats);
+  busy = false; abortCtl = null; $("send").textContent = "Send";
+  maybeSummarize(c);
+}
+
+async function send(){
+  if (busy){ abortCtl?.abort(); return; }
+  const text = $("input").value.trim(); if (!text) return;
+  const c = active(); (chats[c.id] ||= []).push({role: "user", content: text});
+  $("input").value = ""; $("input").style.height = "auto";
+  store.set("chats", chats); renderChat(); await reply();
+}
+
+$("send").onclick = send;
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(); } };
+$("input").oninput = e => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 140) + "px"; };
+
+$("regen").onclick = async () => {
+  if (busy) return;
+  const msgs = chats[activeId] || [];
+  if (!msgs.some(m => m.role === "user")) return;
+  if (msgs.at(-1)?.role === "assistant") msgs.pop();
+  store.set("chats", chats); renderChat(); await reply();
+};
+$("clear").onclick = () => {
+  if (busy || !confirm("Is chat ko clear kar dein?")) return;
+  chats[activeId] = []; delete memory[activeId];
+  store.set("chats", chats); store.set("memory", memory);
+  seed(active()); renderChat();
+};
+
+$("genImage").onclick = async () => {
+  if (busy) return;
+  const c = active();
+  const msgs = chats[c.id] || [];
+  if (!msgs.length) return alert("Pehle kuch chat karo, phir image generate hoga!");
+  
+  busy = true;
+  const originalText = $("genImage").textContent;
+  $("genImage").textContent = "⏳";
+  const imgBubble = bubble("assistant", "");
+  imgBubble.innerHTML = '<span class="dots"><span></span><span></span><span></span></span> Generating image...';
+  scroll();
+  
+  try {
+    const r = await fetch("/api/generate-image", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({character: c, messages: msgs, user_name: $("userName").value.trim()})
+    });
+    
+    if (!r.ok) throw new Error("Image generation failed");
+    const data = await r.json();
+    
+    imgBubble.className = "bubble img";
+    imgBubble.innerHTML = `<img src="${data.image_url}" alt="Generated scene" loading="lazy">`;
+    scroll();
+  } catch (e) {
+    imgBubble.classList.add("err");
+    imgBubble.textContent = "Image generation failed. Try again!";
+  }
+  
+  busy = false;
+  $("genImage").textContent = originalText;
+};
+$("menu").onclick = () => $("side").classList.toggle("open");
+
+$("addChar").onclick = () => $("dlg").showModal();
+$("cancelChar").onclick = () => $("dlg").close();
+$("charForm").onsubmit = e => {
+  const f = Object.fromEntries(new FormData(e.target));
+  const c = { id: "c" + Date.now(), ...f };
+  const custom = store.get("custom", []); custom.push(c); store.set("custom", custom);
+  characters.push(c); activeId = c.id; store.set("active", c.id);
+  seed(c); e.target.reset(); renderChars(); renderChat();
+};
+
+$("storyLink").onclick = (e) => {
+  const c = active();
+  if (c && c.id === "story-character") {
+    e.preventDefault();
+    // Convert chat back to story mode
+    const storyMessages = (chats[c.id] || []).map(m => ({
+      role: m.role,
+      content: m.content
+    }));
+    
+    const storyData = {
+      userCharacter: "You",
+      storyContext: c.backstory || "Continuing from chat...",
+      storyBackground: (memory[c.id] || "").replace("Story Background:\n", "").split("\n\nStory Context:")[0],
+      activeCharacters: [c.name],
+      messages: storyMessages
+    };
+    
+    store.set("story", storyData);
+    window.location.href = "/story.html";
+  }
+};
+
+init();
+</script>
+</body>
+</html>
