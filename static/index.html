@@ -101,6 +101,8 @@ dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
     <div class="tools">
       <a href="/story.html" class="btn" id="storyLink" style="text-align:center;text-decoration:none">📖 Story Mode</a>
       <button class="btn" id="theme">Dark theme</button>
+      <button class="btn" id="exportData">💾 Export</button>
+      <button class="btn" id="importData">📥 Import</button>
       <button class="btn" id="addChar">Add character</button>
       <label>Your name
         <input id="userName" placeholder="Optional" autocomplete="off">
@@ -432,6 +434,64 @@ $("storyLink").onclick = (e) => {
     store.set("story", storyData);
     window.location.href = "/story.html";
   }
+};
+
+$("exportData").onclick = () => {
+  const exportData = {
+    characters: store.get('custom', []),
+    chats: store.get('chats', {}),
+    memory: store.get('memory', {}),
+    active: store.get('active', '')
+  };
+  
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `baatein-backup-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+$("importData").onclick = () => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const importData = JSON.parse(ev.target.result);
+        
+        if (importData.characters) {
+          const existing = store.get('custom', []);
+          const merged = [...existing, ...importData.characters.filter(c => !existing.find(e => e.id === c.id))];
+          store.set('custom', merged);
+        }
+        if (importData.chats) {
+          const existing = store.get('chats', {});
+          store.set('chats', {...existing, ...importData.chats});
+        }
+        if (importData.memory) {
+          const existing = store.get('memory', {});
+          store.set('memory', {...existing, ...importData.memory});
+        }
+        if (importData.active) {
+          store.set('active', importData.active);
+        }
+        
+        alert('✅ Data imported successfully! Refreshing...');
+        location.reload();
+      } catch (err) {
+        alert('❌ Invalid file format!');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
 };
 
 init();
